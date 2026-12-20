@@ -142,11 +142,11 @@ class RoleSelectionScreen extends StatelessWidget {
                 icon: Icons.arrow_forward,
                 onPressed: () {
                   if (isCustomer) {
-                    final target = AppPreviewConfig.showOnlyFirstSixScreens
+                    final target = AppPreviewConfig.isPreviewMode
                         ? AppRoutes.onboarding
                         : (auth.onboardingSeen ? AppRoutes.login : AppRoutes.onboarding);
                     context.go(target);
-                  } else if (AppPreviewConfig.showOnlyFirstSixScreens) {
+                  } else if (AppPreviewConfig.isPreviewMode) {
                     AppPreviewConfig.showNextStageMessage(context);
                   } else {
                     context.go(AppRoutes.providerRegister);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/tariqak_colors.dart';
@@ -24,6 +25,7 @@ class OffersListScreen extends StatelessWidget {
     final list = state.sortedOffers;
 
     void accept(OfferEntity o) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       final draft = context.read<BookingWizardCubit>().state;
       final cat = context.read<HomeCubit>().categoryById(draft.categoryId);
       context.read<OrdersCubit>().createFromOffer(
@@ -32,7 +34,11 @@ class OffersListScreen extends StatelessWidget {
             offer: o,
             serviceTitleAr: cat.titleAr,
           );
-      context.go(AppRoutes.offersAccepted(orderId));
+      context.go(
+        AppPreviewConfig.showOnlyFirstTwelveScreens
+            ? AppRoutes.orderTrack(orderId)
+            : AppRoutes.offersAccepted(orderId),
+      );
     }
 
     final sorts = [
@@ -166,7 +172,9 @@ class OffersListScreen extends StatelessWidget {
                               child: TariqakSecondaryButton(
                                 label: context.tr('تفاوض على السعر', 'Negotiate'),
                                 height: 56,
-                                onPressed: () => context.push(AppRoutes.offersNegotiate(orderId, o.id)),
+                                onPressed: () => AppPreviewConfig.showOnlyFirstTwelveScreens
+                                    ? AppPreviewConfig.showNextStageMessage(context)
+                                    : context.push(AppRoutes.offersNegotiate(orderId, o.id)),
                               ),
                             ),
                           ],

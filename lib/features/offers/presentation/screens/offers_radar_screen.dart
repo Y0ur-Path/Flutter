@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/constants/sherouk.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -53,7 +54,11 @@ class _OffersRadarScreenState extends State<OffersRadarScreen> with SingleTicker
           offer: offer,
           serviceTitleAr: cat.titleAr,
         );
-    context.go(AppRoutes.offersAccepted(widget.orderId));
+    context.go(
+      AppPreviewConfig.showOnlyFirstTwelveScreens
+          ? AppRoutes.orderTrack(widget.orderId)
+          : AppRoutes.offersAccepted(widget.orderId),
+    );
   }
 
   @override

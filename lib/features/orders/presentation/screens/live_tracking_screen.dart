@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/tariqak_colors.dart';
@@ -205,7 +206,11 @@ class LiveTrackingScreen extends StatelessWidget {
                   color: c.sosRed,
                   onPressed: () {
                     context.read<OrdersCubit>().cancelOrder(order.id);
-                    context.go(AppRoutes.customerOrders);
+                    context.go(
+                      AppPreviewConfig.showOnlyFirstTwelveScreens
+                          ? AppRoutes.customerHome
+                          : AppRoutes.customerOrders,
+                    );
                   },
                 ),
               ],

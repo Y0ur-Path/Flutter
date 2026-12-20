@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/tariqak_colors.dart';
@@ -43,7 +44,13 @@ class _BookingStep4ReviewScreenState extends State<BookingStep4ReviewScreen> {
     final cat = context.read<HomeCubit>().categoryById(draft.categoryId);
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('مراجعة وتأكيد الطلب • 4 من 4', 'Review & Confirm • Step 4/4'))),
+      appBar: AppBar(
+        title: Text(
+          AppPreviewConfig.showOnlyFirstTwelveScreens
+              ? context.tr('مراجعة وتأكيد الطلب', 'Review & Confirm')
+              : context.tr('مراجعة وتأكيد الطلب • 4 من 4', 'Review & Confirm • Step 4/4'),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -94,7 +101,12 @@ class _BookingStep4ReviewScreenState extends State<BookingStep4ReviewScreen> {
                       children: [
                         Text(context.tr('ملخص طلب المساعدة', 'Request Summary'), style: AppTypography.titleSm(c.textPrimary)),
                         const Spacer(),
-                        TariqakGhostButton(label: context.tr('تعديل', 'Edit'), onPressed: () => context.go(AppRoutes.requestStep1)),
+                        TariqakGhostButton(
+                          label: context.tr('تعديل', 'Edit'),
+                          onPressed: () => AppPreviewConfig.showOnlyFirstTwelveScreens
+                              ? context.pop()
+                              : context.go(AppRoutes.requestStep1),
+                        ),
                       ],
                     ),
                     const Divider(height: 20),

@@ -33,6 +33,27 @@ class CustomerHomeScreen extends StatelessWidget {
         ? context.tr('زائر طريقك', 'Guest')
         : (auth.user?.name.split(' ').first ?? 'أحمد');
 
+    void openBookingFlow(ServiceCategoryId catId) {
+      if (AppPreviewConfig.showOnlyFirstSixScreens) {
+        AppPreviewConfig.showNextStageMessage(context);
+        return;
+      }
+      final wizard = context.read<BookingWizardCubit>();
+      wizard.startBooking(catId, vehicle: vehicle);
+      wizard.setLocation(
+        home.selectedDistrict.pos,
+        districtAr: context.tr(
+          '${home.selectedDistrict.ar} - مدينة الشروق',
+          '${home.selectedDistrict.en} - El Sherouk City',
+        ),
+      );
+      context.push(
+        AppPreviewConfig.showOnlyFirstTwelveScreens
+            ? AppRoutes.requestStep2
+            : AppRoutes.requestStep1,
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -57,7 +78,7 @@ class CustomerHomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          onTap: () => AppPreviewConfig.showOnlyFirstSixScreens
+                          onTap: () => AppPreviewConfig.isPreviewMode
                               ? AppPreviewConfig.showNextStageMessage(context)
                               : context.go(AppRoutes.customerNotifications),
                           child: Container(
@@ -100,7 +121,7 @@ class CustomerHomeScreen extends StatelessWidget {
                   ),
                   InkWell(
                     borderRadius: BorderRadius.circular(999),
-                    onTap: () => AppPreviewConfig.showOnlyFirstSixScreens
+                    onTap: () => AppPreviewConfig.isPreviewMode
                         ? AppPreviewConfig.showNextStageMessage(context)
                         : context.push(AppRoutes.vehicles),
                     child: Container(
@@ -199,7 +220,7 @@ class CustomerHomeScreen extends StatelessWidget {
                       height: 48,
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: () => AppPreviewConfig.showOnlyFirstSixScreens
+                        onPressed: () => AppPreviewConfig.isPreviewMode
                             ? AppPreviewConfig.showNextStageMessage(context)
                             : context.push(AppRoutes.sosStep1),
                         style: ElevatedButton.styleFrom(
@@ -225,7 +246,9 @@ class CustomerHomeScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () => context.push(AppRoutes.orderTrack(activeOrder.id)),
+                    onTap: () => AppPreviewConfig.showOnlyFirstSixScreens
+                        ? AppPreviewConfig.showNextStageMessage(context)
+                        : context.push(AppRoutes.orderTrack(activeOrder.id)),
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(
@@ -276,14 +299,7 @@ class CustomerHomeScreen extends StatelessWidget {
                   ),
                   TariqakGhostButton(
                     label: context.tr('كل الخدمات', 'All Services'),
-                    onPressed: () {
-                      if (AppPreviewConfig.showOnlyFirstSixScreens) {
-                        AppPreviewConfig.showNextStageMessage(context);
-                        return;
-                      }
-                      context.read<BookingWizardCubit>().startBooking(ServiceCategoryId.tires, vehicle: vehicle);
-                      context.push(AppRoutes.requestStep1);
-                    },
+                    onPressed: () => openBookingFlow(ServiceCategoryId.tires),
                   ),
                 ],
               ),
@@ -302,9 +318,15 @@ class CustomerHomeScreen extends StatelessWidget {
                   final cat = home.filteredCategories[i];
                   return _ServiceTile(
                     category: cat,
-                    onTap: () => AppPreviewConfig.showOnlyFirstSixScreens
-                        ? AppPreviewConfig.showNextStageMessage(context)
-                        : context.push(AppRoutes.serviceCategory(cat.id.name)),
+                    onTap: () {
+                      if (AppPreviewConfig.showOnlyFirstSixScreens) {
+                        AppPreviewConfig.showNextStageMessage(context);
+                      } else if (AppPreviewConfig.showOnlyFirstTwelveScreens) {
+                        openBookingFlow(cat.id);
+                      } else {
+                        context.push(AppRoutes.serviceCategory(cat.id.name));
+                      }
+                    },
                   );
                 },
               ),
@@ -361,7 +383,7 @@ class CustomerHomeScreen extends StatelessWidget {
                   ),
                   TariqakGhostButton(
                     label: context.tr('عرض الكل', 'View All'),
-                    onPressed: () => AppPreviewConfig.showOnlyFirstSixScreens
+                    onPressed: () => AppPreviewConfig.isPreviewMode
                         ? AppPreviewConfig.showNextStageMessage(context)
                         : context.go(AppRoutes.customerDirectory),
                   ),
@@ -373,14 +395,7 @@ class CustomerHomeScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _NearbyProviderCard(
                         provider: p,
-                        onBook: () {
-                          if (AppPreviewConfig.showOnlyFirstSixScreens) {
-                            AppPreviewConfig.showNextStageMessage(context);
-                            return;
-                          }
-                          context.read<BookingWizardCubit>().startBooking(p.categories.first, vehicle: vehicle);
-                          context.push(AppRoutes.requestStep1);
-                        },
+                        onBook: () => openBookingFlow(p.categories.first),
                       ),
                     ),
                   ),
@@ -388,6 +403,19 @@ class CustomerHomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 TariqakSecondaryButton(
                   label: context.tr('إعادة عرض أول 6 شاشات من البداية', 'Replay First 6 Screens'),
+                  icon: Icons.replay,
+                  onPressed: () => context.go(AppRoutes.roleSelection),
+                ),
+              ] else if (AppPreviewConfig.showOnlyFirstTwelveScreens) ...[
+                const SizedBox(height: 14),
+                TariqakPrimaryButton(
+                  label: context.tr('متابعة رحلة طلب الخدمة (07 ← 12)', 'Continue Booking Flow (07 → 12)'),
+                  icon: Icons.arrow_forward,
+                  onPressed: () => openBookingFlow(ServiceCategoryId.tires),
+                ),
+                const SizedBox(height: 10),
+                TariqakSecondaryButton(
+                  label: context.tr('إعادة عرض الشاشات (01 - 12) من البداية', 'Replay Screens (01 - 12)'),
                   icon: Icons.replay,
                   onPressed: () => context.go(AppRoutes.roleSelection),
                 ),

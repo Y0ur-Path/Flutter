@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/tariqak_colors.dart';
@@ -43,6 +44,60 @@ class _PaymentScreenState extends State<PaymentScreen> {
       return;
     }
     context.read<AuthCubit>().rewardLoyaltyPoints(30);
+    if (AppPreviewConfig.showOnlyFirstTwelveScreens) {
+      final order = context.read<OrdersCubit>().state.byId(orderId);
+      final c = context.colors;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: c.cardBg,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          icon: Icon(Icons.check_circle, size: 52, color: c.successGreen),
+          title: Text(
+            ctx.tr('تم تأكيد السداد بنجاح!', 'Payment Confirmed!'),
+            style: AppTypography.headlineMd(c.textPrimary),
+            textAlign: TextAlign.center,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (order != null)
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    '${order.invoiceId} • ${order.finalPrice} EGP',
+                    style: AppTypography.numeric(c.electricBlue, size: 15, w: FontWeight.w700),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              PayBadge(_method),
+              const SizedBox(height: 8),
+              Text(
+                ctx.tr(
+                  'شكراً لاستخدامك تطبيق طريقك! اكتمل عرض الشاشات (01 - 12).',
+                  'Thank you for using Tariqak! Screens (01 - 12) flow completed.',
+                ),
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMd(c.textSecondary),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                context.go(AppRoutes.customerHome);
+              },
+              style: FilledButton.styleFrom(backgroundColor: c.ctaBg, foregroundColor: c.ctaFg),
+              child: Text(ctx.tr('العودة للرئيسية', 'Back to Home')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     context.go(AppRoutes.orderRate(orderId));
   }
 
@@ -227,7 +282,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 18),
               TariqakPrimaryButton(
-                label: context.tr('تأكيد السداد والمتابعة للتقييم', 'Confirm Payment & Rate'),
+                label: AppPreviewConfig.showOnlyFirstTwelveScreens
+                    ? context.tr('تأكيد السداد وإنهاء العرض', 'Confirm Payment & Finish')
+                    : context.tr('تأكيد السداد والمتابعة للتقييم', 'Confirm Payment & Rate'),
                 icon: Icons.arrow_forward,
                 onPressed: () => _confirm(order.id),
               ),

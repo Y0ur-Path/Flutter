@@ -180,7 +180,7 @@ class _CustomerShell extends StatelessWidget {
     final unread = context.watch<NotificationsCubit>().state.unreadCount;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: AppPreviewConfig.showOnlyFirstSixScreens
+      bottomNavigationBar: AppPreviewConfig.hideBottomNav
           ? null
           : NavigationBar(
         selectedIndex: shell.currentIndex,
@@ -229,7 +229,7 @@ class _ProviderShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: shell,
-      bottomNavigationBar: AppPreviewConfig.showOnlyFirstSixScreens
+      bottomNavigationBar: AppPreviewConfig.hideBottomNav
           ? null
           : NavigationBar(
         selectedIndex: shell.currentIndex,

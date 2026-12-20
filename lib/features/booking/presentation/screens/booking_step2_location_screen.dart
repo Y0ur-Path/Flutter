@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_preview_config.dart';
 import '../../../../core/constants/sherouk.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -34,7 +35,13 @@ class _BookingStep2LocationScreenState extends State<BookingStep2LocationScreen>
     final cubit = context.read<BookingWizardCubit>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('تحديد الموقع • خطوة 2 من 4', 'Select Location • Step 2/4'))),
+      appBar: AppBar(
+        title: Text(
+          AppPreviewConfig.showOnlyFirstTwelveScreens
+              ? context.tr('تحديد الموقع', 'Select Location')
+              : context.tr('تحديد الموقع • خطوة 2 من 4', 'Select Location • Step 2/4'),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -171,7 +178,11 @@ class _BookingStep2LocationScreenState extends State<BookingStep2LocationScreen>
               TariqakPrimaryButton(
                 label: context.tr('تأكيد الموقع ومتابعة', 'Confirm Location & Next'),
                 icon: Icons.arrow_forward,
-                onPressed: () => context.push(AppRoutes.requestStep3),
+                onPressed: () => context.push(
+                  AppPreviewConfig.showOnlyFirstTwelveScreens
+                      ? AppRoutes.requestStep4
+                      : AppRoutes.requestStep3,
+                ),
               ),
             ],
           ),
